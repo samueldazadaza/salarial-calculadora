@@ -1,0 +1,627 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Salarial Colombia</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f0f2f5;--card:#ffffff;--card2:#f8f9fa;--border:#e5e7eb;--text:#1f2937;--text2:#6b7280;--primary:#4f46e5;--success:#059669;--warning:#d97706;--danger:#ef4444;--pink:#ec4899;--purple:#8b5cf6;--cyan:#06b6d4;--grad1:linear-gradient(135deg,#4f46e5,#7c3aed);--grad2:linear-gradient(135deg,#059669,#10b981);--grad3:linear-gradient(135deg,#d97706,#f97316);--grad4:linear-gradient(135deg,#ec4899,#8b5cf6)}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+.header{background:var(--card);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.header i{font-size:28px;color:var(--primary);background:rgba(79,70,229,.1);padding:10px;border-radius:12px}
+.header h1{font-size:22px;font-weight:700;color:var(--text)}
+.header span{color:var(--text2);font-size:14px;margin-left:auto}
+.container{display:grid;grid-template-columns:470px 1fr;gap:22px;padding:22px;max-width:1600px;margin:0 auto}
+@media(max-width:1100px){.container{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card-title{font-size:14px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title i{width:18px;text-align:center;color:var(--primary)}
+.fg{margin-bottom:11px}
+.fg label{display:block;font-size:13px;color:var(--text2);margin-bottom:3px;font-weight:500}
+.fg input,.fg select{width:100%;padding:8px 12px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;outline:none;transition:border .2s}
+.fg input:focus,.fg select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.fg input[type=file]{padding:6px;font-size:13px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--grad1);color:#fff}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px rgba(79,70,229,.3)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-sm{padding:6px 12px;font-size:12px;border:1px solid var(--border);background:var(--card2);border-radius:6px;cursor:pointer;color:var(--text2);font-weight:500}
+.btn-sm.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.tw{overflow-x:auto;margin-top:8px;border-radius:8px;max-height:500px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 12px;background:var(--card2);color:var(--text2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+td{padding:7px 12px;border-bottom:1px solid var(--border)}
+tr:hover td{background:rgba(79,70,229,.03)}
+.rcds{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:700px){.rcds{grid-template-columns:repeat(2,1fr)}}
+.rcd{border-radius:12px;padding:16px;color:#fff;position:relative;overflow:hidden}
+.rcd .lbl{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.5px}
+.rcd .val{font-size:22px;font-weight:700;margin-top:4px}
+.rcd .sub{font-size:11px;opacity:.65;margin-top:2px}
+.cd1{background:var(--grad1)}
+.cd2{background:var(--grad2)}
+.cd3{background:var(--grad3)}
+.cd4{background:var(--grad4)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:600px){.cgrid{grid-template-columns:1fr}}
+.cbox{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;height:260px;position:relative}
+.cbox canvas{width:100%!important;height:230px!important}
+.cbox.full{grid-column:1/-1;height:280px}
+.cbox.full canvas{height:250px!important}
+.cbox h4{font-size:13px;color:var(--text2);margin-bottom:6px;text-align:center}
+.badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.b-dia{background:rgba(6,182,212,.12);color:#0891b2}
+.b-tarde{background:rgba(245,158,11,.12);color:#b45309}
+.b-noche{background:rgba(79,70,229,.12);color:#4338ca}
+.b-desc{background:rgba(239,68,68,.12);color:#dc2626}
+.b-fest{background:rgba(236,72,153,.12);color:#db2777}
+.empty{text-align:center;padding:50px 20px;color:var(--text2)}
+.empty i{font-size:48px;margin-bottom:12px;color:var(--border)}
+.empty p{font-size:14px}
+.al{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.al-e{background:rgba(239,68,68,.08);color:#dc2626;border:1px solid rgba(239,68,68,.15)}
+.al-s{background:rgba(5,150,105,.08);color:#059669;border:1px solid rgba(5,150,105,.15)}
+.al-i{background:rgba(6,182,212,.08);color:#0891b2;border:1px solid rgba(6,182,212,.15)}
+.monto{text-align:right;font-weight:600;font-family:'Consolas','JetBrains Mono',monospace;font-size:13px}
+.factor{color:var(--text2);font-size:11px}
+.tgrid{display:flex;flex-wrap:wrap;gap:6px}
+.titem{display:flex;align-items:center;gap:5px;background:var(--card2);border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-size:13px;flex:1 1 calc(50% - 6px);min-width:0}
+.titem .tag{font-weight:700;color:var(--primary);min-width:30px;font-size:13px}
+.titem input{background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:2px 5px;width:38px;font-size:12px;text-align:center}
+.titem input:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 2px rgba(79,70,229,.1)}
+.titem .jt{font-size:9px;padding:2px 5px;border-radius:3px;white-space:nowrap}
+.egrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.eitem{background:var(--card2);border:1px solid var(--border);padding:7px 12px;border-radius:6px;display:flex;align-items:center;gap:6px;font-size:13px;flex:1 1 calc(50% - 6px)}
+.eitem .tag{font-weight:700;color:var(--warning);min-width:30px;font-size:13px}
+.eitem input{background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:2px 5px;width:65px;font-size:12px;text-align:right}
+.eitem select{background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:2px 5px;font-size:12px}
+.bs{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:14px}
+.bs h4{font-size:13px;color:var(--text2);margin-bottom:8px}
+.brow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brow label{font-size:13px;color:var(--text2)}
+.brow input{background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 10px;font-size:13px;width:90px}
+.brow input:focus{border-color:var(--primary);outline:none}
+.fg .hint{font-size:11px;color:var(--text2);margin-top:2px}
+.tabs{display:flex;gap:3px;margin-bottom:14px;background:var(--card2);padding:3px;border-radius:8px}
+.tab{flex:1;padding:7px;text-align:center;border:none;background:transparent;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;border-radius:6px;transition:all .2s}
+.tab.active{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tab:hover:not(.active){color:var(--text)}
+.tc{display:none}
+.tc.active{display:block}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mini-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px}
+.mini-card .l{font-size:11px;color:var(--text2);margin-bottom:4px}
+.mini-card .v{font-size:17px;font-weight:700;color:var(--primary)}
+.det-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;font-size:12px}
+.det-item{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:8px;text-align:center}
+.det-item .l{color:var(--text2);font-size:11px}
+.det-item .v{font-weight:600;font-size:14px}
+.det-item .v.red{color:#dc2626}
+.det-item .v.green{color:#059669;font-size:15px}
+.neto-box{border-color:var(--success)!important;background:rgba(5,150,105,.04)!important}
+.info-bar{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2);padding:10px 14px;background:var(--card2);border-radius:8px;border:1px solid var(--border);justify-content:space-between}
+.val-pesos{font-size:11px;color:var(--primary);font-weight:500;display:block;margin-top:2px}
+.view-toggle{display:flex;gap:4px;margin-bottom:10px}
+/* CALENDAR VIEW */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}
+.cal-header{text-align:center;font-size:12px;font-weight:600;color:var(--text2);padding:6px 0;background:var(--card2);border-radius:4px}
+.cal-day{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:5px;min-height:90px;display:flex;flex-direction:column;gap:2px}
+.cal-day:hover{box-shadow:0 2px 8px rgba(0,0,0,.06);border-color:var(--primary)}
+.cal-day .day-top{display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.cal-day .day-num{font-weight:700;font-size:13px;color:var(--text)}
+.cal-day .day-name{color:var(--text2);font-size:10px}
+.cal-day .day-turno{font-weight:600;font-size:11px}
+.cal-day .day-hours{font-size:10px;color:var(--text2)}
+.cal-day .day-val{font-size:11px;font-weight:600;color:var(--primary)}
+.cal-day .day-rec{font-size:10px;color:#db2777}
+.cal-day .empty-day{color:var(--border);font-size:11px;text-align:center;padding-top:20px}
+.cal-day.is-sun .day-num{color:#dc2626}
+.cal-day.is-fest{background:rgba(236,72,153,.05);border-color:rgba(236,72,153,.2)}
+.cal-day.is-fest .day-num{color:#db2777}
+.cal-day.is-desc{background:rgba(239,68,68,.04);border-color:rgba(239,68,68,.12)}
+.hidden{display:none}
+.static-val{font-size:14px;font-weight:600;color:var(--text);padding:8px 12px;background:var(--card2);border-radius:8px;display:flex;align-items:center;justify-content:space-between}
+.static-val .label{font-size:13px;color:var(--text2);font-weight:500}
+.static-val .val{color:var(--primary)}
+.cfg-table{display:table;width:100%;border-collapse:collapse}
+.cfg-row{display:table-row}
+.cfg-row:not(.cfg-sect):hover{background:rgba(79,70,229,.03)}
+.cfg-label,.cfg-val{display:table-cell;padding:7px 10px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.cfg-label{color:var(--text2);white-space:nowrap;width:55%}
+.cfg-val{text-align:right}
+.cfg-val input{width:100%;max-width:120px;padding:5px 8px;background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;outline:none;text-align:right}
+.cfg-val input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,70,229,.1)}
+.cfg-sect .cfg-label{border-bottom:2px solid var(--primary);padding-top:12px;text-transform:uppercase;letter-spacing:.5px;font-size:12px}
+.cfg-sect .cfg-val{border-bottom:2px solid var(--primary)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <i class="fas fa-calculator"></i>
+  <h1>Calculadora Salarial</h1>
+  <span><i class="fas fa-map-marker-alt"></i> Colombia 2026</span>
+</div>
+
+<div class="container">
+
+<!-- LEFT COLUMN -->
+<div class="left-col">
+
+  <div class="card">
+    <div class="card-title"><i class="fas fa-cog"></i> Configuraci&oacute;n General</div>
+    <div class="cfg-table">
+      <div class="cfg-row"><div class="cfg-label">Salario Base Mensual</div><div class="cfg-val"><input type="text" id="salarioBase" value="2.214.000"></div></div>
+      <div class="cfg-row"><div class="cfg-label">Bono Cumplimiento (%)</div><div class="cfg-val"><input type="number" id="bPctCfg" value="10" min="0" max="100" step="0.5" style="width:70px"></div></div>
+      <div class="cfg-row"><div class="cfg-label">Auxilio Transporte</div><div class="cfg-val"><input type="text" id="auxTransporte" value="249.095"></div></div>
+      <div class="cfg-row"><div class="cfg-label">Descuento Casino</div><div class="cfg-val"><input type="number" id="dCasCfg" value="0" min="0" step="1000" style="width:90px"></div></div>
+      <div class="cfg-row"><div class="cfg-label">Descuento Otro</div><div class="cfg-val"><input type="number" id="dOtCfg" value="0" min="0" step="1000" style="width:90px"></div></div>
+      <div class="cfg-row cfg-sect"><div class="cfg-label" style="font-weight:700;color:var(--text)">Legislaci&oacute;n Laboral</div><div class="cfg-val"></div></div>
+      <div class="cfg-row"><div class="cfg-label">Hora Ordinaria 1er Sem ($)</div><div class="cfg-val"><span class="static-val" style="margin:0;padding:4px 10px;display:inline-flex;min-width:110px"><span class="val" id="horaOrd1">$9.225</span></span></div></div>
+      <div class="cfg-row"><div class="cfg-label">Hora Ordinaria 2do Sem ($)</div><div class="cfg-val"><span class="static-val" style="margin:0;padding:4px 10px;display:inline-flex;min-width:110px"><span class="val" id="horaOrd2">$9.225</span></span></div></div>
+      <div class="cfg-row"><div class="cfg-label">% Recargo Nocturno</div><div class="cfg-val"><input type="number" step="0.1" id="pctNoc" value="35.0" style="width:70px"> <span class="val-pesos" id="pesosNoc" style="display:inline">= $12.453,75/h</span></div></div>
+      <div class="cfg-row"><div class="cfg-label">% Recargo Dominical Diurno</div><div class="cfg-val"><input type="number" step="0.1" id="pctDomD" value="80.0" style="width:70px"> <span class="val-pesos" id="pesosDomD" style="display:inline">= $16.605,00/h</span></div></div>
+      <div class="cfg-row"><div class="cfg-label">% Recargo Dominical Nocturno</div><div class="cfg-val"><input type="number" step="0.1" id="pctDomN" value="115.0" style="width:70px"> <span class="val-pesos" id="pesosDomN" style="display:inline">= $19.833,75/h</span></div></div>
+      <div class="cfg-row"><div class="cfg-label">Hora Extra Diurna</div><div class="cfg-val"><span class="static-val" style="margin:0;padding:4px 10px;display:inline-flex"><span class="label">25% s/hora ord.</span><span class="val" id="pesosExtra">$11.531,25/h</span></span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="fas fa-clock"></i> Gesti&oacute;n de Turnos</div>
+    <div class="tabs">
+      <button class="tab active" data-tab="t1">T1-T9</button>
+      <button class="tab" data-tab="t2">T23-T33</button>
+      <button class="tab" data-tab="t3">Especiales</button>
+    </div>
+    <div class="tc active" id="t1"><div class="tgrid" id="turnosGrid"></div></div>
+    <div class="tc" id="t2">
+      <p style="font-size:12px;color:var(--text2);margin-bottom:6px">Turnos adicionales del Excel</p>
+      <div class="tgrid" id="turnosExtraGrid"></div>
+    </div>
+    <div class="tc" id="t3">
+      <p style="font-size:12px;color:var(--text2);margin-bottom:6px">C&oacute;digos especiales: valor fijo o % del salario</p>
+      <div class="egrid" id="especialesGrid"></div>
+    </div>
+  </div>
+
+  <div class="info-bar">
+    <span><i class="fas fa-moon" style="color:var(--primary)"></i> Noct: <strong id="iNoc">1,35</strong>x</span>
+    <span><i class="fas fa-sun" style="color:#d97706"></i> Dom.Dia: <strong id="iDomD">1,80</strong>x</span>
+    <span><i class="fas fa-star" style="color:#db2777"></i> Dom.Noc: <strong id="iDomN">2,15</strong>x</span>
+    <span><i class="fas fa-calendar-check" style="color:var(--success)"></i> Festivos = factor dominical</span>
+  </div>
+</div>
+
+<!-- RIGHT COLUMN -->
+<div class="right-col">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-file-excel"></i> Cargar Excel</div>
+    <div class="frow">
+      <div class="fg">
+        <label>Archivo .xlsx</label>
+        <input type="file" id="fileInput" accept=".xlsx,.xls">
+        <div class="hint" id="fileStatus"><i class="fas fa-info-circle"></i> Ning&uacute;n archivo</div>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg">
+        <label>Empleado</label>
+        <select id="empSel"><option value="">-- Sube un Excel --</option></select>
+      </div>
+      <div class="fg">
+        <label>Mes</label>
+        <select id="mesSel"><option value="">-- Selecciona --</option></select>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btnCalc" disabled>
+      <i class="fas fa-calculator"></i> CALCULAR N&Oacute;MINA
+    </button>
+    <div id="alertBox"></div>
+  </div>
+
+  <div id="resContainer">
+    <div class="empty">
+      <i class="fas fa-chart-line"></i>
+      <p>Sube un Excel, selecciona empleado y mes, luego <strong>Calcular</strong></p>
+      <p style="font-size:12px;color:var(--text2)">Los resultados aparecer&aacute;n aqu&iacute;</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== STATE =====
+const S = {excel:null, emps:[], dates:[], hols:[], year:2026, charts:{bar:null,dona:null,line:null,week:null}, view:'table'};
+const DIAS = ['LU','MA','MI','JU','VI','SA','DO'];
+const DL = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+const TDEF = {
+  T1:{hd:6,hn:0,jo:'DIA'},T2:{hd:8,hn:0,jo:'DIA'},T3:{hd:6,hn:0,jo:'DIA'},
+  T4:{hd:8,hn:0,jo:'DIA'},T5:{hd:3,hn:3,jo:'TARDE'},T6:{hd:3,hn:3,jo:'TARDE'},
+  T7:{hd:0,hn:6,jo:'NOCHE'},T8:{hd:0,hn:6,jo:'NOCHE'},T9:{hd:0,hn:8,jo:'NOCHE'}
+};
+const EDEF = {D:{tp:'valor',vl:0},L:{tp:'valor',vl:0},BIC:{tp:'porcentaje',vl:5},CUM:{tp:'valor',vl:50000}};
+const TEX = ['T23','T26','T28','T29','T30','T31','T32','T33'];
+const FEST = [
+  {d:1,m:1,n:'Año Nuevo'},{d:12,m:1,n:'Reyes Magos'},{d:23,m:3,n:'San José'},
+  {d:2,m:4,n:'Jueves Santo'},{d:3,m:4,n:'Viernes Santo'},{d:1,m:5,n:'Día del Trabajo'},
+  {d:18,m:5,n:'Ascensión'},{d:8,m:6,n:'Corpus Christi'},{d:15,m:6,n:'Sagrado Corazón'},
+  {d:29,m:6,n:'San Pedro y San Pablo'},{d:20,m:7,n:'Independencia'},{d:7,m:8,n:'Batalla Boyacá'},
+  {d:17,m:8,n:'Asunción'},{d:12,m:10,n:'Día de la Raza'},{d:2,m:11,n:'Todos los Santos'},
+  {d:16,m:11,n:'Ind. Cartagena'},{d:8,m:12,n:'Inmaculada Concepción'},{d:25,m:12,n:'Navidad'}
+];
+
+function $(id){return document.getElementById(id)}
+function nf(n){return Math.round(n).toLocaleString('es-CO')}
+function nf2(n){return n.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function calcHO(sb){return sb/240;}
+function parseNum(s){s=String(s).trim().replace(/\s/g,'');if(!s)return 0;if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.');}else if(/\.\d{3}(?:\.\d{3})*(?:\.\d+)?$/.test(s)||/^\d{1,3}\.\d{3}$/.test(s)){s=s.replace(/\./g,'');}return parseFloat(s)||0;}
+
+function alerta(msg,tp='e'){
+  const c = $('alertBox');
+  const ic = {e:'fa-times-circle',s:'fa-check-circle',i:'fa-info-circle'};
+  const cl = {e:'al-e',s:'al-s',i:'al-i'};
+  c.innerHTML = `<div class="al ${cl[tp]||cl.e}"><i class="fas ${ic[tp]||ic.e}"></i> ${msg}</div>`;
+  setTimeout(()=>c.innerHTML='',6000);
+}
+
+function saveLS(){
+  try {
+    localStorage.setItem('calcCfg',JSON.stringify({
+      sb:$('salarioBase').value, at:$('auxTransporte').value,
+      pn:$('pctNoc').value, pd:$('pctDomD').value, pdn:$('pctDomN').value,
+      bp:$('bPctCfg').value, dc:$('dCasCfg').value, dot:$('dOtCfg').value,
+      tu:getTUI(), te:getTEUI(), es:getEUI()
+    }));
+  } catch(e){}
+}
+function loadLS(){
+  try {
+    const r = localStorage.getItem('calcCfg'); if(!r) return;
+    const d = JSON.parse(r);
+    if(d.sb) $('salarioBase').value = d.sb;
+    if(d.at) $('auxTransporte').value = d.at;
+    if(d.pn) $('pctNoc').value = d.pn;
+    if(d.pd) $('pctDomD').value = d.pd;
+    if(d.pdn) $('pctDomN').value = d.pdn;
+    if(d.bp) $('bPctCfg').value = d.bp;
+    if(d.dc) $('dCasCfg').value = d.dc;
+    if(d.dot) $('dOtCfg').value = d.dot;
+    if(d.tu) Object.assign(TDEF,d.tu);
+    if(d.te) d.te.forEach((t,i)=>{if(i<TEX.length)TEX[i]=t});
+    if(d.es) Object.assign(EDEF,d.es);
+  } catch(e){}; upRec();
+}
+
+function initTU(){
+  const g = $('turnosGrid');
+  g.innerHTML = '';
+  Object.entries(TDEF).forEach(([k,v])=>{
+    const d = document.createElement('div'); d.className = 'titem';
+    d.innerHTML = `<span class="tag">${k}</span>
+      <input type="number" class="thd" value="${v.hd}" min="0" max="16" step="0.5" style="width:34px">
+      <span style="font-size:10px;color:var(--text2)">D</span>
+      <input type="number" class="thn" value="${v.hn}" min="0" max="16" step="0.5" style="width:34px">
+      <span style="font-size:10px;color:var(--text2)">N</span>
+      <span class="jt b-${v.jo.toLowerCase()}">${v.jo}</span>
+      <span style="font-size:11px;color:var(--text2);margin-left:auto">${v.hd+v.hn}h</span>`;
+    g.appendChild(d);
+    d.querySelector('.thd').onchange = saveLS;
+    d.querySelector('.thn').onchange = saveLS;
+  });
+}
+function initTEU(){
+  const g = $('turnosExtraGrid'); g.innerHTML = '';
+  TEX.forEach(t=>{
+    const n = typeof t==='string'?t:t.nombre, hd = typeof t==='string'?8:(t.hd||8), hn = typeof t==='string'?0:(t.hn||0), jo = typeof t==='string'?'DIA':(t.jo||'DIA');
+    const d = document.createElement('div'); d.className = 'titem';
+    d.innerHTML = `<span class="tag">${n}</span>
+      <input type="number" class="thd" value="${hd}" min="0" max="16" step="0.5" style="width:34px"><span style="font-size:10px;color:var(--text2)">D</span>
+      <input type="number" class="thn" value="${hn}" min="0" max="16" step="0.5" style="width:34px"><span style="font-size:10px;color:var(--text2)">N</span>
+      <select class="tjo" style="font-size:11px;padding:1px 3px;background:var(--card);border:1px solid var(--border);border-radius:3px;color:var(--text)">
+        <option value="DIA" ${jo==='DIA'?'selected':''}>DIA</option><option value="TARDE" ${jo==='TARDE'?'selected':''}>TARDE</option><option value="NOCHE" ${jo==='NOCHE'?'selected':''}>NOCHE</option>
+      </select>
+      <span style="font-size:11px;color:var(--text2);margin-left:auto">${hd+hn}h</span>`;
+    g.appendChild(d);
+    d.querySelector('.thd').onchange = saveLS; d.querySelector('.thn').onchange = saveLS; d.querySelector('.tjo').onchange = saveLS;
+  });
+}
+function initEU(){
+  const g = $('especialesGrid'); g.innerHTML = '';
+  Object.entries(EDEF).forEach(([k,v])=>{
+    const d = document.createElement('div'); d.className = 'eitem';
+    d.innerHTML = `<span class="tag">${k}</span>
+      <select class="etp" style="font-size:11px;padding:1px 3px;background:var(--card);border:1px solid var(--border);border-radius:3px;color:var(--text)">
+        <option value="valor" ${v.tp==='valor'?'selected':''}>$ fijo</option><option value="porcentaje" ${v.tp==='porcentaje'?'selected':''}>% Sal</option><option value="hora" ${v.tp==='hora'?'selected':''}>x Hora</option>
+      </select>
+      <input type="number" class="evl" value="${v.vl}" min="0" step="${v.tp==='porcentaje'?'0.5':'100'}" style="width:55px">
+      <span style="font-size:10px;color:var(--text2)">${v.tp==='porcentaje'?'%':'$'}</span>`;
+    g.appendChild(d);
+    d.querySelector('.etp').onchange = function(){d.querySelector('.evl').step=this.value==='porcentaje'?'0.5':'100';saveLS();};
+    d.querySelector('.evl').onchange = saveLS;
+  });
+}
+function getTUI(){
+  const r = {}, k = Object.keys(TDEF);
+  $('turnosGrid').querySelectorAll('.titem').forEach((e,i)=>{const hd=parseFloat(e.querySelector('.thd').value)||0,hn=parseFloat(e.querySelector('.thn').value)||0;r[k[i]]={hd,hn,jo:TDEF[k[i]].jo};});
+  return r;
+}
+function getTEUI(){return Array.from($('turnosExtraGrid').querySelectorAll('.titem')).map(e=>({nombre:e.querySelector('.tag').textContent,hd:parseFloat(e.querySelector('.thd').value)||0,hn:parseFloat(e.querySelector('.thn').value)||0,jo:e.querySelector('.tjo').value}));}
+function getEUI(){const r={},k=Object.keys(EDEF);$('especialesGrid').querySelectorAll('.eitem').forEach((e,i)=>{r[k[i]]={tp:e.querySelector('.etp').value,vl:parseFloat(e.querySelector('.evl').value)||0};});return r;}
+function upRec(){
+  const sb = parseNum($('salarioBase').value)||2214000;
+  const h1 = calcHO(sb);
+  $('horaOrd1').textContent = '$'+nf(h1);
+  $('horaOrd2').textContent = '$'+nf(h1);
+  const n = parseFloat($('pctNoc').value)||35, dd = parseFloat($('pctDomD').value)||80, dn = parseFloat($('pctDomN').value)||115, ex = 25;
+  $('iNoc').textContent = (1+n/100).toFixed(2).replace('.',',');
+  $('iDomD').textContent = (1+dd/100).toFixed(2).replace('.',',');
+  $('iDomN').textContent = (1+dn/100).toFixed(2).replace('.',',');
+  $('pesosNoc').textContent = '= $'+nf2(h1*(1+n/100))+'/h';
+  $('pesosDomD').textContent = '= $'+nf2(h1*(1+dd/100))+'/h';
+  $('pesosDomN').textContent = '= $'+nf2(h1*(1+dn/100))+'/h';
+  $('pesosExtra').textContent = '$'+nf2(h1*(1+ex/100))+'/h';
+}
+
+function initEv(){
+  document.querySelectorAll('.left-col input').forEach(el=>{
+    el.onchange = ()=>{ saveLS(); if(el.id.includes('pct')||el.id==='salarioBase')upRec(); };
+    el.oninput = ()=>{ if(el.id.includes('pct')||el.id==='salarioBase')upRec(); };
+  });
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.onclick = ()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tc').forEach(x=>x.classList.remove('active'));t.classList.add('active');$(t.dataset.tab).classList.add('active');if(t.dataset.tab==='t2')initTEU();};
+  });
+  $('fileInput').onchange = handleFile;
+  $('empSel').onchange = chkCalc;
+  $('mesSel').onchange = chkCalc;
+  $('btnCalc').onclick = calc;
+  $('salarioBase').onchange = ()=>{saveLS();upRec();if(S.excel)calc();};
+  $('bPctCfg').onchange = ()=>{saveLS();if(S.excel)calc();};
+  $('dCasCfg').onchange = ()=>{saveLS();if(S.excel)calc();};
+  $('dOtCfg').onchange = ()=>{saveLS();if(S.excel)calc();};
+}
+function chkCalc(){ $('btnCalc').disabled = !($('empSel').value && $('mesSel').value && S.excel); }
+
+async function handleFile(e){
+  const f = e.target.files[0]; if(!f) return;
+  try {
+    const buf = await f.arrayBuffer();
+    const rows = XLSX.utils.sheet_to_json(XLSX.read(buf,{type:'array'}).Sheets[XLSX.read(buf,{type:'array'}).SheetNames[0]],{header:1,blankrows:false});
+    parseRows(rows);
+    $('fileStatus').innerHTML = `<i class="fas fa-check-circle" style="color:#059669"></i> ${f.name}`;
+    alerta('Excel cargado exitosamente','s');
+  } catch(err){ $('fileStatus').innerHTML = `<i class="fas fa-times-circle" style="color:#dc2626"></i> Error`; alerta('Error al leer Excel: '+err.message,'e'); }
+}
+
+function parseRows(rows){
+  S.emps=[];S.dates=[];let rd=null,rn=null,er=[];
+  for(let r=0;r<rows.length;r++){
+    const row=rows[r];if(!row||!row.length)continue;
+    if(String(row[2]).trim()==='LU'&&String(row[3]).trim()==='MA')rd=row;
+    if(row[0]&&String(row[0]).trim().toUpperCase()==='NOMBRE'){rn=row;for(let r2=r+1;r2<rows.length;r2++){const er2=rows[r2];if(!er2||!er2[0])continue;const nm=String(er2[0]).trim();if(nm&&nm.length>2)er.push(er2);}}
+  }
+  if(!rn||!rd){alerta('Estructura del Excel no reconocida.','e');return;}
+  let yr=2026;for(let r=0;r<Math.min(5,rows.length);r++){const row=rows[r];if(!row)continue;for(let c=0;c<row.length;c++){if(row[c] instanceof Date){yr=row[c].getFullYear();break;}}}
+  let prev=0,mes=5,yr2=yr;
+  for(let c=2;c<rn.length;c++){const dn=parseInt(rn[c]);if(isNaN(dn))continue;if(prev>20&&dn<10){mes++;if(mes>12){mes=1;yr2++;}}prev=dn;const ds=String(rd[c]).trim(),di=DIAS.indexOf(ds);S.dates.push({col:c,day:dn,month:mes,year:yr2,date:new Date(yr2,mes-1,dn),di,diaShort:ds,diaLargo:di>=0?DL[di]:'',isSun:di===6,isSat:di===5});}
+  er.forEach(row=>{const name=String(row[0]||'').trim(),ced=String(row[1]||'').trim(),shifts={};S.dates.forEach(d=>{const v=row[d.col];if(v!==undefined&&v!==null)shifts[d.col]=String(v).trim();});S.emps.push({name,ced,shifts,row});});
+  S.excel=true;popSel();chkCalc();
+}
+function popSel(){
+  const es=$('empSel');es.innerHTML='<option value="">-- Selecciona empleado --</option>';S.emps.forEach(e=>{es.innerHTML+=`<option value="${e.name}">${e.name} (${e.ced})</option>`;});if(S.emps.length)es.value=S.emps[0].name;
+  const ms=$('mesSel');const mset=new Set();S.dates.forEach(d=>mset.add(`${d.year}-${d.month}`));ms.innerHTML='<option value="">-- Selecciona mes --</option>';Array.from(mset).sort().forEach(k=>{const[y,m]=k.split('-').map(Number);ms.innerHTML+=`<option value="${k}">${MES[m-1]} ${y}</option>`;});if(mset.size)ms.value=Array.from(mset).sort()[0];
+}
+
+async function fetchHol(yr){
+  try{const r=await fetch(`https://date.nager.at/api/v3/publicholidays/${yr}/CO`);if(!r.ok)throw Error();S.hols=(await r.json()).map(h=>({date:h.date,name:h.localName}));}catch(_){S.hols=FEST.map(f=>({date:`${yr}-${String(f.m).padStart(2,'0')}-${String(f.d).padStart(2,'0')}`,name:f.n}));}
+}
+function isFest(dt){const s=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;return S.hols.find(h=>h.date===s);}
+
+function calc(){
+  const en=$('empSel').value,mk=$('mesSel').value;if(!en||!mk||!S.excel)return;
+  const[y,m]=mk.split('-').map(Number),emp=S.emps.find(e=>e.name===en);if(!emp){alerta('Empleado no encontrado','e');return;}
+  const md=S.dates.filter(d=>d.month===m&&d.year===y);if(!md.length){alerta('Sin datos para el mes','e');return;}
+  const cfg=getCfg();if(S.hols.length===0||!S.hols.find(h=>h.date.startsWith(String(y))))fetchHol(y).then(()=>runCalc(emp,md,cfg,y,m));else runCalc(emp,md,cfg,y,m);
+}
+function getCfg(){const sb=parseNum($('salarioBase').value)||2214000;const h=calcHO(sb);return{sb,at:parseNum($('auxTransporte').value)||249095,h1:h,h2:h,pn:(parseFloat($('pctNoc').value)||35)/100,pd:(parseFloat($('pctDomD').value)||80)/100,pdn:(parseFloat($('pctDomN').value)||115)/100,tu:getTUI(),te:getTEUI(),es:getEUI()};}
+function getVH(y,m,cfg){if(y<2026)return cfg.h1;if(y>2026)return cfg.h2;return m<7?cfg.h1:cfg.h2;}
+function getTI(cod,cfg){if(!cod)return null;const c=cod.toUpperCase().trim();if(cfg.es[c])return{esp:true,...cfg.es[c]};if(cfg.tu[c])return{esp:false,...cfg.tu[c]};const ex=cfg.te.find(t=>t.nombre===c);if(ex)return{esp:false,...ex};return null;}
+
+function runCalc(emp,days,cfg,y,m){
+  const vh = getVH(y,m,cfg), fN = 1+cfg.pn, fDD = 1+cfg.pd, fDN = 1+cfg.pdn;
+  let res = [], totP = 0, totH = 0, totHD = 0, totHN = 0, diasT = 0, domsT = 0, festsT = 0;
+
+  days.forEach(d=>{
+    const cod = emp.shifts[d.col], ti = getTI(cod,cfg);
+    let pago = 0, hd = 0, hn = 0, h = 0, factor = 1, det = [], isEsp = false, baseP = 0, recP = 0;
+    if(!ti || cod==='D'||cod==='d'){
+      const esp = cfg.es['D'];
+      if(esp&&esp.tp==='valor'&&esp.vl>0){pago=esp.vl;isEsp=true;}
+      else if(esp&&esp.tp==='porcentaje'){pago=cfg.sb*esp.vl/100;isEsp=true;}
+    } else if(ti.esp){
+      if(ti.tp==='valor')pago=ti.vl;
+      else if(ti.tp==='porcentaje')pago=cfg.sb*ti.vl/100;
+      else if(ti.tp==='hora')pago=vh*ti.vl;
+      isEsp=true;baseP=pago;
+    } else {
+      hd=ti.hd||0;hn=ti.hn||0;h=hd+hn;totH+=h;totHD+=hd;totHN+=hn;
+      const esDom=d.di===6, esFes=isFest(d.date);
+      if(esFes)festsT++;if(esDom)domsT++;
+      let pD=0,pN=0,bD=0,bN=0;
+      if(esDom||esFes){
+        bD=hd*vh;pD=hd*vh*fDD;bN=hn*vh;pN=hn*vh*fDN;
+        factor=((hd/(h||1))*(fDD-1)+(hn/(h||1))*(fDN-1))+1;
+      } else {
+        bD=hd*vh;pD=hd*vh;bN=hn*vh;pN=hn*vh*fN;
+        factor=1+(hn/(h||1))*(fN-1);
+      }
+      pago=pD+pN;baseP=bD+bN;recP=pago-baseP;diasT++;
+    }
+    totP+=pago;
+    res.push({date:d.date,day:d.day,ds:d.diaShort,dl:d.diaLargo,di:d.di,cod:cod||'',hd,hn,h,pago,baseP,recP,factor,isSun:d.di===6,isSat:d.di===5,isFest:!!isFest(d.date),festName:isFest(d.date)?.name||'',det,isEsp});
+  });
+
+  let bPct=parseFloat($('bPctCfg').value)||10,dCas=parseFloat($('dCasCfg').value)||0,dOt=parseFloat($('dOtCfg').value)||0;
+
+  const bV = cfg.sb * bPct / 100, dS = totP * 0.04, dP = totP * 0.04;
+  const totalDev = totP + bV + cfg.at;
+  const subTotal = totP + bV;
+  const desc = dCas + dOt + dS + dP;
+  const net = totalDev - desc;
+
+  renRes(res,{tp:totP,th:totH,thd:totHD,thn:totHN,dt:diasT,dom:domsT,fest:festsT,bv:bV,dc:dCas,dot:dOt,ds:dS,dp:dP,totalDev,subTotal,desc,net,vh,sb:cfg.sb,at:cfg.at,en:emp.name,mes:MES[m-1],yr:y,bp:bPct});
+  renCharts(res,{tp:totP,bv:bV,at:cfg.at,totalDev,net});
+}
+
+function renRes(days,sum){
+  const c = $('resContainer');
+  let calHtml = '';
+  if(days.length){
+    const first = days[0].date;
+    const startPad = (first.getDay() + 6) % 7; // Monday = 0
+    const hdrs = ['LU','MA','MI','JU','VI','SA','DO'];
+    let cells = hdrs.map(h=>`<div class="cal-header">${h}</div>`).join('');
+    for(let i=0;i<startPad;i++)cells += '<div class="cal-day"><div class="empty-day"></div></div>';
+    days.forEach(d=>{
+      let cls = 'cal-day';
+      if(d.isSun) cls += ' is-sun';
+      if(d.isFest) cls += ' is-fest';
+      if(!d.h&&!d.isFest&&d.cod!=='D') cls += ' is-desc';
+      const badge = d.isFest ? `<span class="badge b-fest" style="font-size:8px">${d.festName}</span>` : (d.isSun ? '<span class="badge b-desc" style="font-size:8px">DOM</span>' : '');
+      const hStr = d.h ? (d.hd?`${d.hd}h D`:'')+(d.hd&&d.hn?' + ':'')+(d.hn?`${d.hn}h N`:'')+' = '+d.h+'h' : '-';
+      const recStr = d.recP > 0 ? `<div class="day-rec">Rec: $${nf(d.recP)}</div>` : '';
+      cells += `<div class="${cls}">
+        <div class="day-top"><span class="day-num">${d.day}</span><span class="day-name">${d.ds}${badge}</span></div>
+        <div class="day-turno">${d.cod||'-'}</div>
+        <div class="day-hours">${hStr}</div>
+        <div class="day-val">$${nf(d.pago)}</div>
+        ${recStr}
+      </div>`;
+    });
+    calHtml = `<div class="cal-grid">${cells}</div>`;
+  }
+
+  c.innerHTML = `
+    <div class="card" style="margin-top:0">
+      <div class="card-title"><i class="fas fa-chart-bar"></i> ${sum.en} - ${sum.mes} ${sum.yr}</div>
+      <div class="rcds">
+        <div class="rcd cd1"><div class="lbl"><i class="fas fa-dollar-sign"></i> Total Devengado</div><div class="val">$${nf(sum.totalDev)}</div><div class="sub">$${nf(sum.tp)} horas + $${nf(sum.bv)} bono + $${nf(sum.at)} transp.</div></div>
+        <div class="rcd cd2"><div class="lbl"><i class="fas fa-clock"></i> Horas Trabajadas</div><div class="val">${sum.th.toFixed(1)}h</div><div class="sub">${sum.thd.toFixed(1)} D / ${sum.thn.toFixed(1)} N</div></div>
+        <div class="rcd cd3"><div class="lbl"><i class="fas fa-gift"></i> Bono Cumplimiento</div><div class="val">$${nf(sum.bv)}</div><div class="sub">${sum.dom} domingos · ${sum.fest} festivos (${sum.dt} d&iacute;as trab.)</div></div>
+        <div class="rcd cd4"><div class="lbl"><i class="fas fa-wallet"></i> Neto a Recibir</div><div class="val">$${nf(sum.net)}</div><div class="sub">Desc: $${nf(sum.desc)}</div></div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini-card"><div class="l"><i class="fas fa-sun"></i> Valor Hora Ordinaria</div><div class="v">$${nf2(sum.vh)}</div></div>
+        <div class="mini-card"><div class="l"><i class="fas fa-calendar-alt"></i> D&iacute;as Trabajados</div><div style="font-size:17px;font-weight:700">${sum.dt} de ${days.length} d&iacute;as</div><div style="font-size:11px;color:var(--text2)">Salario base: $${nf(sum.sb)}/mes</div></div>
+      </div>
+
+      <h4 style="font-size:13px;color:var(--text2);margin-bottom:6px"><i class="fas fa-calendar-week"></i> Detalle Diario</h4>
+      <div class="view-toggle">
+        <button class="btn-sm active" id="viewTable" onclick="switchView('table')"><i class="fas fa-table"></i> Tabla</button>
+        <button class="btn-sm" id="viewCal" onclick="switchView('cal')"><i class="fas fa-calendar-alt"></i> Calendario</button>
+      </div>
+      <div id="viewTableContainer">
+        <div class="tw">
+          <table>
+            <thead><tr><th>Fecha</th><th>D&iacute;a</th><th>Turno</th><th>H.Base</th><th>H.Rec</th><th>Factor</th><th>Base $</th><th>Recargo $</th><th>Total</th></tr></thead>
+            <tbody>${days.map(d=>{
+              const f=d.isFest?`<span class="badge b-fest">${d.festName}</span>`:'';
+              const b=d.isSun?`<span class="badge b-desc">DOM</span>`:f;
+              return `<tr><td>${String(d.date.getDate()).padStart(2,'0')}/${String(d.date.getMonth()+1).padStart(2,'0')}</td>
+                <td>${d.ds} ${b}</td><td><strong>${d.cod}</strong>${d.isEsp?' ⚡':''}</td>
+                <td>${d.hd||'-'}</td><td>${d.hn||'-'}</td>
+                <td class="factor">${d.factor.toFixed(2)}x</td>
+                <td class="monto">$${nf(d.baseP)}</td>
+                <td class="monto">${d.recP>0?'$'+nf(d.recP):'-'}</td>
+                <td class="monto" style="color:var(--primary)">$${nf(d.pago)}</td></tr>`;
+            }).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+      <div id="viewCalContainer" class="hidden">${calHtml}</div>
+
+      <div class="bs">
+        <h4><i class="fas fa-calculator"></i> Bonos y Descuentos</h4>
+        <div class="det-grid">
+          <div class="det-item"><div class="l">Subtotal</div><div class="v">$${nf(sum.subTotal)}</div></div>
+          <div class="det-item"><div class="l">+ Aux. Transp.</div><div class="v">$${nf(sum.at)}</div></div>
+          <div class="det-item"><div class="l">- Salud 4%</div><div class="v red">-$${nf(sum.ds)}</div></div>
+          <div class="det-item"><div class="l">- Pensión 4%</div><div class="v red">-$${nf(sum.dp)}</div></div>
+          <div class="det-item neto-box"><div class="l" style="color:#059669">NETO FINAL</div><div class="v green">$${nf(sum.net)}</div></div>
+        </div>
+      </div>
+
+      <div class="cgrid" id="chartGrid">
+        <div class="cbox full"><h4><i class="fas fa-chart-bar"></i> Pago por d&iacute;a (base + recargos)</h4><canvas id="cBar"></canvas></div>
+        <div class="cbox"><h4><i class="fas fa-chart-pie"></i> Distribuci&oacute;n por jornada</h4><canvas id="cDona"></canvas></div>
+        <div class="cbox"><h4><i class="fas fa-chart-line"></i> Acumulado del mes</h4><canvas id="cLine"></canvas></div>
+      </div>
+      <div class="cbox full" style="margin-top:14px"><h4><i class="fas fa-chart-bar"></i> Resumen semanal (base + recargos)</h4><canvas id="cWeek"></canvas></div>
+    </div>`;
+
+  saveLS();
+}
+
+function switchView(v){
+  S.view = v;
+  document.querySelectorAll('.view-toggle .btn-sm').forEach(b=>b.classList.remove('active'));
+  if(v==='table'){ $('viewTable').classList.add('active'); $('viewTableContainer').classList.remove('hidden'); $('viewCalContainer').classList.add('hidden'); }
+  else{ $('viewCal').classList.add('active'); $('viewCalContainer').classList.remove('hidden'); $('viewTableContainer').classList.add('hidden'); }
+}
+
+function renCharts(days,sum){
+  const cs={grid:'rgba(0,0,0,0.06)',text:'#6b7280'}, dCols=['#4f46e5','#d97706','#06b6d4','#ec4899'];
+  Object.values(S.charts).forEach(ch=>{if(ch)ch.destroy()});
+  S.charts={bar:null,dona:null,line:null,week:null};
+  const ctxB=$('cBar');
+  if(ctxB)S.charts.bar=new Chart(ctxB,{type:'bar',data:{labels:days.map(d=>`${d.date.getDate()}/${d.date.getMonth()+1}`),datasets:[{label:'Base',data:days.map(d=>d.baseP),backgroundColor:'rgba(79,70,229,0.6)',borderRadius:2},{label:'Recargos',data:days.map(d=>d.recP),backgroundColor:'rgba(236,72,153,0.7)',borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:cs.text,font:{size:11},boxWidth:12,padding:8}},tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>ctx.dataset.label+': $'+nf(ctx.raw)}}},scales:{x:{stacked:true,grid:{color:cs.grid},ticks:{color:cs.text,font:{size:9}}},y:{stacked:true,grid:{color:cs.grid},ticks:{color:cs.text,font:{size:9},callback:v=>'$'+Math.round(v/1000)+'k'}}}}});
+  const ctxD=$('cDona');
+  if(ctxD){
+    let dia=0,tar=0,noc=0,esp=0;
+    days.forEach(d=>{
+      if(d.isEsp)esp+=d.pago;
+      else{
+        const t=getTI(d.cod,getCfg());
+        if(t&&!t.esp){
+          if(t.jo==='DIA')dia+=d.pago;
+          else if(t.jo==='TARDE')tar+=d.pago;
+          else noc+=d.pago;
+        }else esp+=d.pago;
+      }
+    });
+    S.charts.dona=new Chart(ctxD,{type:'doughnut',data:{labels:['Diurna','Tarde','Nocturna','Especial'],datasets:[{data:[dia,tar,noc,esp],backgroundColor:dCols,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:cs.text,font:{size:10},padding:6,boxWidth:10}},tooltip:{callbacks:{label:ctx=>ctx.label+': $'+nf(ctx.raw)+' ('+(ctx.raw/(dia+tar+noc+esp||1)*100).toFixed(1)+'%)'}}}}});
+  }
+  const ctxL=$('cLine');
+  if(ctxL){
+    let acc=0;
+    const ad=days.map(d=>{acc+=d.pago;return acc});
+    S.charts.line=new Chart(ctxL,{type:'line',data:{labels:days.map(d=>`${d.date.getDate()}/${d.date.getMonth()+1}`),datasets:[{label:'Acumulado',data:ad,borderColor:'#4f46e5',backgroundColor:'rgba(79,70,229,0.08)',fill:true,tension:0.3,pointBackgroundColor:days.map(d=>d.isSun||d.isFest?'#db2777':'#4f46e5'),pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'$'+nf(ctx.raw)}}},scales:{x:{grid:{color:cs.grid},ticks:{color:cs.text,font:{size:9}}},y:{grid:{color:cs.grid},ticks:{color:cs.text,font:{size:9},callback:v=>'$'+Math.round(v/1000)+'k'}}}}});
+  }
+  const ctxW=$('cWeek');
+  if(ctxW&&days.length){
+    const w={};
+    days.forEach(d=>{
+      const dt=new Date(d.date);
+      const s=new Date(dt.getFullYear(),0,1);
+      const ww=Math.ceil((((dt-s+(s.getTimezoneOffset()-dt.getTimezoneOffset())*60000)/86400000)+s.getDay()+1)/7);
+      const k='Sem '+ww;
+      if(!w[k])w[k]={base:0,rec:0};
+      w[k].base+=d.baseP;w[k].rec+=d.recP;
+    });
+    const wl=Object.keys(w);
+    S.charts.week=new Chart(ctxW,{type:'bar',data:{labels:wl,datasets:[{label:'Base',data:wl.map(k=>w[k].base),backgroundColor:'rgba(79,70,229,0.6)',borderRadius:3},{label:'Recargos',data:wl.map(k=>w[k].rec),backgroundColor:'rgba(236,72,153,0.7)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:cs.text,font:{size:11},boxWidth:12,padding:8}},tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>ctx.dataset.label+': $'+nf(ctx.raw)}}},scales:{x:{stacked:true,grid:{color:cs.grid},ticks:{color:cs.text,font:{size:9}}},y:{stacked:true,grid:{color:cs.grid},ticks:{color:cs.text,font:{size:9},callback:v=>'$'+Math.round(v/1000)+'k'}}}}});
+  }
+}
+
+document.addEventListener('DOMContentLoaded',()=>{loadLS();initTU();initEU();initEv();upRec();fetchHol(2026);});
+</script>
+</body>
+</html>
